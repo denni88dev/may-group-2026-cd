@@ -98,6 +98,11 @@ jobs:
       with:
         credentials_json: ${{ secrets.GKE_SA_KEY }}
 
+    - name: Verify GCP authentication
+      run: |
+        gcloud auth list
+        gcloud config get-value project        
+
     - name: Get GKE credentials
       uses: 'google-github-actions/get-gke-credentials@v3'
       with:
