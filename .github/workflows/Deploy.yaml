@@ -32,26 +32,34 @@ jobs:
 #generate kubeconfig file
 #install kubectl or helm commands
     - name: Authenticate to Google Cloud    #Our runnner will authenticate to GCP Using secrets account 
-      uses: google-github-actions/auth@v1
+      uses: google-github-actions/auth@v3
       with:
       # Create on GCP->IAM->ServiceAccounts->ManageKeys->CreateKey->.json --> GitHub-secrets-actions-newreposecret
         credentials_json: ${{ secrets.GKE_SA_KEY }} 
 
-    - name: Set GCP Project     # project ID
-      run: gcloud config set project project-5ce6422c-6fbb-405d-a90
+    - name: Get GKE credentials
+      uses: 'google-github-actions/get-gke-credentials@v3'
+      with:
+        cluster_name: 'cluster-1'
+        location: 'us-central1'
+        project_id: 'project-5ce6422c-6fbb-405d-a90'
+### Scince we using Get GKE credentials below 3 runs are includete in there. Thats why comment out them
+    # - name: Set GCP Project     # project ID
+    #   run: gcloud config set project project-5ce6422c-6fbb-405d-a90
 
-    - name: Install gke-gcloud-auth-plugin
-      run: gcloud components install gke-gcloud-auth-plugin
+    # - name: Install gke-gcloud-auth-plugin
+    #   run: gcloud components install gke-gcloud-auth-plugin
 
-    - name: Get GKE credentials  # cluster->connect->gcloud container....
-      run: gcloud container clusters get-credentials cluster-1 --region us-central1 --project project-5ce6422c-6fbb-405d-a90
-
+    # - name: Get GKE credentials  # cluster->connect->gcloud container....
+    #   run: gcloud container clusters get-credentials cluster-1 --region us-central1 --project project-5ce6422c-6fbb-405d-a90
+###
     # - name: Log in to Docker Hub
     #   uses: docker/login-action@v1
     #   with:
     #     username: ${{ secrets.DOCKER_USERNAME }}
     #     password: ${{ secrets.DOCKER_PASSWORD }}
-#Getting values from ./flask-app/values.yaml  --set will overwrite those values with inputs from abowe on: workflow_dispatch:....
+
+    #Getting values from ./flask-app/values.yaml  --set will overwrite those values with inputs from abowe on: workflow_dispatch:....
     - name: Deploy to GKE
       run: |
         helm upgrade --install flask ./flask-app --set deployment.image=${{ inputs.docker_image }} --set deployment.tag=${{ inputs.image_tag }}
