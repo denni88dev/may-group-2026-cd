@@ -37,9 +37,6 @@ jobs:
       # Create on GCP->IAM->ServiceAccounts->ManageKeys->CreateKey->.json --> GitHub-secrets-actions-newreposecret
         credentials_json: ${{ secrets.GKE_SA_KEY }} 
 
-    - name: Get GKE credentials  # cluster->connect->gcloud container....
-      run: gcloud container clusters get-credentials cluster-1 --region us-central1 --project project-5ce6422c-6fbb-405d-a90
-
     - name: Get GKE credentials
       uses: 'google-github-actions/get-gke-credentials@v3'
       with:
